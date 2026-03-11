@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>이성준 | 솔루션 개발자</title>
+  <style>
+    /* ── 테마 변수 ── */
+    :root {
+      --bg:              #f8faff;
+      --text:            #1e293b;
+      --text-muted:      #475569;
+      --text-faint:      #94a3b8;
+      --card-bg:         #ffffff;
+      --card-border:     rgba(0,0,0,0.08);
+      --card-shadow:     rgba(0,0,0,0.08);
+      --accent:          #6366f1;
+      --accent-dim:      rgba(99,102,241,0.1);
+      --accent-border:   rgba(99,102,241,0.2);
+      --stat-bg:         rgba(99,102,241,0.08);
+      --stat-border:     rgba(99,102,241,0.15);
+      --stat-num:        #6366f1;
+      --stat-label:      #64748b;
+      --interest-border: rgba(0,0,0,0.07);
+      --interest-hover:  rgba(99,102,241,0.08);
+      --skill-bg:        rgba(0,0,0,0.04);
+      --skill-border:    rgba(0,0,0,0.08);
+      --skill-hover-bg:  rgba(99,102,241,0.08);
+      --skill-hover-border: rgba(99,102,241,0.3);
+      --skill-hover-text: #4f46e5;
+      --contact-bg:      linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.05));
+      --contact-border:  rgba(99,102,241,0.15);
+      --contact-email-bg: rgba(0,0,0,0.04);
+      --contact-email-border: rgba(0,0,0,0.1);
+      --contact-email-text: #4f46e5;
+      --hero-name-from:  #4f46e5;
+      --hero-name-mid:   #6d28d9;
+      --hero-name-to:    #0d9488;
+      --hero-role:       #6366f1;
+      --hero-desc:       #475569;
+      --hero-desc-strong: #1e293b;
+      --hero-bg-c1:      rgba(99,102,241,0.08);
+      --hero-bg-c2:      rgba(139,92,246,0.06);
+      --hero-bg-c3:      rgba(16,185,129,0.04);
+      --avatar-shadow1:  rgba(99,102,241,0.15);
+      --avatar-shadow2:  rgba(99,102,241,0.2);
+      --divider-color:   rgba(99,102,241,0.15);
+      --footer-color:    #cbd5e1;
+      --toggle-bg:       #ffffff;
+      --toggle-shadow:   rgba(0,0,0,0.12);
+      --section-label:   #6366f1;
+      --section-title:   #1e293b;
+      --scroll-hint:     #94a3b8;
+      --tag-purple-bg:   rgba(99,102,241,0.1);
+      --tag-purple-text: #4f46e5;
+      --tag-green-bg:    rgba(16,185,129,0.1);
+      --tag-green-text:  #059669;
+    }
+    [data-theme="dark"] {
+      --bg:              #0f0f1a;
+      --text:            #e2e8f0;
+      --text-muted:      #94a3b8;
+      --text-faint:      #475569;
+      --card-bg:         rgba(255,255,255,0.04);
+      --card-border:     rgba(255,255,255,0.08);
+      --card-shadow:     rgba(0,0,0,0.2);
+      --accent:          #818cf8;
+      --accent-dim:      rgba(99,102,241,0.1);
+      --accent-border:   rgba(99,102,241,0.2);
+      --stat-bg:         rgba(99,102,241,0.1);
+      --stat-border:     rgba(99,102,241,0.2);
+      --stat-num:        #a5b4fc;
+      --stat-label:      #64748b;
+      --interest-border: rgba(255,255,255,0.08);
+      --interest-hover:  rgba(99,102,241,0.15);
+      --skill-bg:        rgba(255,255,255,0.05);
+      --skill-border:    rgba(255,255,255,0.1);
+      --skill-hover-bg:  rgba(99,102,241,0.15);
+      --skill-hover-border: rgba(99,102,241,0.4);
+      --skill-hover-text: #a5b4fc;
+      --contact-bg:      linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.1));
+      --contact-border:  rgba(99,102,241,0.25);
+      --contact-email-bg: rgba(255,255,255,0.06);
+      --contact-email-border: rgba(255,255,255,0.12);
+      --contact-email-text: #c7d2fe;
+      --hero-name-from:  #a5b4fc;
+      --hero-name-mid:   #e0e7ff;
+      --hero-name-to:    #6ee7b7;
+      --hero-role:       #a5b4fc;
+      --hero-desc:       #94a3b8;
+      --hero-desc-strong: #c7d2fe;
+      --hero-bg-c1:      rgba(99,102,241,0.15);
+      --hero-bg-c2:      rgba(139,92,246,0.12);
+      --hero-bg-c3:      rgba(16,185,129,0.08);
+      --avatar-shadow1:  rgba(99,102,241,0.2);
+      --avatar-shadow2:  rgba(99,102,241,0.3);
+      --divider-color:   rgba(99,102,241,0.3);
+      --footer-color:    #334155;
+      --toggle-bg:       #1e293b;
+      --toggle-shadow:   rgba(0,0,0,0.4);
+      --section-label:   #6366f1;
+      --section-title:   #e2e8f0;
+      --scroll-hint:     #475569;
+      --tag-purple-bg:   rgba(99,102,241,0.15);
+      --tag-purple-text: #a5b4fc;
+      --tag-green-bg:    rgba(16,185,129,0.15);
+      --tag-green-text:  #6ee7b7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ── 배경 효과 ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, var(--hero-bg-c1) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, var(--hero-bg-c2) 0%, transparent 50%),
+        radial-gradient(ellipse at 60% 80%, var(--hero-bg-c3) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.3s;
+    }
+
+    /* ── 다크/라이트 스위치 ── */
+    .theme-toggle {
+      position: fixed;
+      top: 16px; right: 16px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--toggle-bg);
+      padding: 7px 14px;
+      border-radius: 30px;
+      box-shadow: 0 2px 12px var(--toggle-shadow);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .theme-icon { font-size: 15px; line-height: 1; }
+    .switch { position: relative; width: 44px; height: 24px; }
+    .switch input { display: none; }
+    .slider {
+      position: absolute; inset: 0;
+      background: #cbd5e1;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: #6366f1; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* ── 히어로 ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .avatar {
+      width: 130px; height: 130px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #10b981);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.2rem;
+      margin-bottom: 28px;
+      box-shadow: 0 0 0 6px var(--avatar-shadow1), 0 0 40px var(--avatar-shadow2);
+      animation: float 4s ease-in-out infinite;
+      transition: box-shadow 0.3s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    .hero-name {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      background: linear-gradient(135deg, var(--hero-name-from), var(--hero-name-mid), var(--hero-name-to));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      transition: background 0.3s;
+    }
+    .hero-role {
+      font-size: 1.15rem;
+      color: var(--hero-role);
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      transition: color 0.3s;
+    }
+    .hero-desc {
+      max-width: 460px;
+      color: var(--hero-desc);
+      font-size: 1.05rem;
+      margin-bottom: 36px;
+      transition: color 0.3s;
+    }
+    .hero-desc strong { color: var(--hero-desc-strong); transition: color 0.3s; }
+
+    .contact-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+    }
+    .contact-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.5); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px;
+      color: var(--scroll-hint);
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      animation: bounce 2s infinite;
+      transition: color 0.3s;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(6px); }
+    }
+
+    /* ── 본문 ── */
+    section {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--section-label);
+      font-weight: 700;
+      margin-bottom: 8px;
+      transition: color 0.3s;
+    }
+    .section-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--section-title);
+      margin-bottom: 32px;
+      letter-spacing: -0.5px;
+      transition: color 0.3s;
+    }
+
+    /* ── 소개 카드 ── */
+    .about-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 36px;
+      backdrop-filter: blur(10px);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .about-card p { color: var(--text-muted); font-size: 1.05rem; line-height: 1.85; transition: color 0.3s; }
+    .about-card p strong { color: var(--text); transition: color 0.3s; }
+
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+    .stat {
+      flex: 1; min-width: 130px;
+      background: var(--stat-bg);
+      border: 1px solid var(--stat-border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .stat .num   { font-size: 2rem; font-weight: 800; color: var(--stat-num); display: block; transition: color 0.3s; }
+    .stat .label { font-size: 0.82rem; color: var(--stat-label); margin-top: 4px; }
+
+    /* ── 관심사 카드 ── */
+    .interest-grid { display: flex; gap: 20px; flex-wrap: wrap; }
+    .interest-card {
+      flex: 1; min-width: 240px;
+      background: var(--card-bg);
+      border: 1px solid var(--interest-border);
+      border-radius: 20px;
+      padding: 30px;
+      transition: transform 0.3s, border-color 0.3s, background 0.3s;
+    }
+    .interest-card:hover { transform: translateY(-4px); border-color: var(--interest-hover); }
+    .interest-card .i-icon { font-size: 2.8rem; margin-bottom: 14px; display: block; }
+    .interest-card h3 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-bottom: 10px; transition: color 0.3s; }
+    .interest-card p  { font-size: 0.9rem; color: var(--text-faint); line-height: 1.7; transition: color 0.3s; }
+    .interest-card .tag { display: inline-block; margin-top: 14px; padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+    .tag-purple { background: var(--tag-purple-bg); color: var(--tag-purple-text); }
+    .tag-green  { background: var(--tag-green-bg);  color: var(--tag-green-text); }
+
+    /* ── 기술 스택 ── */
+    .skill-list { display: flex; flex-wrap: wrap; gap: 12px; }
+    .skill-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 18px;
+      background: var(--skill-bg);
+      border: 1px solid var(--skill-border);
+      border-radius: 50px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .skill-chip:hover {
+      background: var(--skill-hover-bg);
+      border-color: var(--skill-hover-border);
+      color: var(--skill-hover-text);
+    }
+    .skill-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* ── 연락처 ── */
+    .contact-card {
+      background: var(--contact-bg);
+      border: 1px solid var(--contact-border);
+      border-radius: 24px;
+      padding: 48px;
+      text-align: center;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .contact-card p { color: var(--text-muted); margin-bottom: 24px; font-size: 1rem; transition: color 0.3s; }
+    .contact-email {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 32px;
+      background: var(--contact-email-bg);
+      border: 1px solid var(--contact-email-border);
+      border-radius: 50px;
+      color: var(--contact-email-text);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .contact-email:hover { transform: translateY(-2px); opacity: 0.85; }
+
+    /* ── 구분선 ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--divider-color), transparent);
+      margin: 0 auto 80px;
+      max-width: 860px;
+      transition: background 0.3s;
+    }
+
+    /* ── 푸터 ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 30px;
+      color: var(--footer-color);
+      font-size: 0.82rem;
+      transition: color 0.3s;
+    }
+
+    @media (max-width: 600px) {
+      .hero-name { font-size: 2.2rem; }
+      .interest-grid { flex-direction: column; }
+      .stats { flex-direction: column; }
+      .about-card, .contact-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 다크/라이트 스위치 -->
+  <div class="theme-toggle">
+    <span class="theme-icon">☀️</span>
+    <label class="switch">
+      <input type="checkbox" id="themeToggle">
+      <span class="slider"></span>
+    </label>
+    <span class="theme-icon">🌙</span>
+  </div>
+
+  <!-- ── 히어로 ── -->
+  <div class="hero">
+    <div class="avatar">👨‍💻</div>
+    <div class="hero-name">이성준</div>
+    <div class="hero-role">Solution Developer</div>
+    <p class="hero-desc">
+      언제나 <strong>새로운 것을 만들 줄 아는 사람</strong>,<br>
+      코드로 아이디어를 현실로 바꿉니다.
+    </p>
+    <a class="contact-btn" href="mailto:imggaibi@keri.re.kr">
+      ✉️ 연락하기
+    </a>
+    <div class="scroll-hint">▼ scroll</div>
+  </div>
+
+  <!-- ── 소개 ── -->
+  <section>
+    <div class="section-label">About Me</div>
+    <div class="section-title">저는 이런 사람입니다</div>
+    <div class="about-card">
+      <p>
+        안녕하세요, <strong>솔루션 개발자 이성준</strong>입니다.<br><br>
+        저는 문제를 발견하면 직접 해결책을 만드는 것을 좋아합니다.
+        단순히 코드를 작성하는 것을 넘어, <strong>사람들의 불편함을 해소하는 솔루션</strong>을
+        설계하고 구현하는 데서 보람을 느낍니다.<br><br>
+        새로운 기술을 배우는 것을 즐기며, <strong>Python</strong>을 활용한 자동화와 데이터 처리에
+        특히 관심이 많습니다. 여행을 통해 얻은 다양한 경험이 창의적인 사고에 큰 영감이 됩니다.
+      </p>
+      <div class="stats">
+        <div class="stat"><span class="num">🐍</span><div class="label">Python 개발</div></div>
+        <div class="stat"><span class="num">💡</span><div class="label">솔루션 설계</div></div>
+        <div class="stat"><span class="num">✈️</span><div class="label">여행 &amp; 탐험</div></div>
+        <div class="stat"><span class="num">🔧</span><div class="label">문제 해결</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── 관심사 ── -->
+  <section>
+    <div class="section-label">Interests</div>
+    <div class="section-title">관심사</div>
+    <div class="interest-grid">
+      <div class="interest-card">
+        <span class="i-icon">🐍</span>
+        <h3>Python 개발</h3>
+        <p>
+          Python으로 업무 자동화, 데이터 분석, 스크립트 개발까지
+          다양한 솔루션을 만드는 것을 즐깁니다.
+          간결하고 강력한 Python의 매력에 빠져있습니다.
+        </p>
+        <span class="tag tag-purple"># Automation &nbsp; # Data &nbsp; # Script</span>
+      </div>
+      <div class="interest-card">
+        <span class="i-icon">✈️</span>
+        <h3>여행</h3>
+        <p>
+          새로운 장소, 새로운 문화, 새로운 사람들을 만나는 것을 좋아합니다.
+          여행에서 얻은 영감이 개발 아이디어로 이어지기도 합니다.
+        </p>
+        <span class="tag tag-green"># Adventure &nbsp; # Culture &nbsp; # Inspire</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── 기술 ── -->
+  <section>
+    <div class="section-label">Skills</div>
+    <div class="section-title">기술 스택</div>
+    <div class="skill-list">
+      <div class="skill-chip"><span class="dot" style="background:#3b82f6;"></span> Python</div>
+      <div class="skill-chip"><span class="dot" style="background:#f97316;"></span> 솔루션 설계</div>
+      <div class="skill-chip"><span class="dot" style="background:#e34c26;"></span> HTML</div>
+      <div class="skill-chip"><span class="dot" style="background:#10b981;"></span> 문제 분석</div>
+      <div class="skill-chip"><span class="dot" style="background:#f59e0b;"></span> 자동화</div>
+      <div class="skill-chip"><span class="dot" style="background:#8b5cf6;"></span> 데이터 처리</div>
+      <div class="skill-chip"><span class="dot" style="background:#06b6d4;"></span> 시스템 개발</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── 연락처 ── -->
+  <section>
+    <div class="section-label">Contact</div>
+    <div class="section-title">연락처</div>
+    <div class="contact-card">
+      <p>새로운 프로젝트나 협업 제안, 궁금한 점이 있으시면 언제든지 연락해주세요!</p>
+      <a class="contact-email" href="mailto:imggaibi@keri.re.kr">
+        ✉️ &nbsp; imggaibi@keri.re.kr
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 이성준 &nbsp;·&nbsp; Solution Developer
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    // profile은 기본 dark, 단 localStorage에 저장된 값이 있으면 그것 사용
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    toggle.checked = saved === 'dark';
+
+    toggle.addEventListener('change', () => {
+      const theme = toggle.checked ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    });
+  </script>
+
+</body>
+</html>

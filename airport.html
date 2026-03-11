@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공항 영어 단어장</title>
+  <style>
+    /* ── 테마 변수 ── */
+    :root {
+      --bg:          #f0f4f8;
+      --text:        #1a3a5c;
+      --text-sub:    #333;
+      --text-muted:  #555;
+      --text-faint:  #888;
+      --card-bg:     #ffffff;
+      --card-shadow: rgba(0,0,0,0.1);
+      --example-bg:  #eee;
+      --example-text:#666;
+      --tab-bg:      #c8ddf0;
+      --tab-active:  #1a3a5c;
+      --quiz-bg:     #ffffff;
+      --quiz-border: #c8ddf0;
+      --quiz-hover:  #f0f4f8;
+      --sign-bg:     #1a3a5c;
+      --sign-sub:    #aad4f5;
+      --toggle-bg:   #ffffff;
+      --toggle-shadow: rgba(0,0,0,0.12);
+      --h3-color:    #1a3a5c;
+      --score-color: #555;
+    }
+    [data-theme="dark"] {
+      --bg:          #0b1929;
+      --text:        #7ec8f5;
+      --text-sub:    #b8d4f0;
+      --text-muted:  #8ab0d0;
+      --text-faint:  #4a7a9b;
+      --card-bg:     #112236;
+      --card-shadow: rgba(0,0,0,0.35);
+      --example-bg:  #0d1e30;
+      --example-text:#7ab0cc;
+      --tab-bg:      #193349;
+      --tab-active:  #4a90d9;
+      --quiz-bg:     #112236;
+      --quiz-border: #1e4060;
+      --quiz-hover:  #0d1e30;
+      --sign-bg:     #0d2a45;
+      --sign-sub:    #5ab4e8;
+      --toggle-bg:   #112236;
+      --toggle-shadow: rgba(0,0,0,0.4);
+      --h3-color:    #5ab4e8;
+      --score-color: #6a9cb8;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 20px;
+      transition: background 0.3s, color 0.3s;
+    }
+    h1 { text-align: center; color: var(--text); transition: color 0.3s; }
+    h2 { color: var(--text); border-left: 5px solid #4a90d9; padding-left: 10px; margin-top: 40px; transition: color 0.3s; }
+    h3 { color: var(--h3-color); transition: color 0.3s; }
+    .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 30px; transition: color 0.3s; }
+
+    /* ── 다크/라이트 스위치 ── */
+    .theme-toggle {
+      position: fixed;
+      top: 16px; right: 16px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--toggle-bg);
+      padding: 7px 14px;
+      border-radius: 30px;
+      box-shadow: 0 2px 12px var(--toggle-shadow);
+      transition: background 0.3s;
+    }
+    .theme-icon { font-size: 15px; line-height: 1; }
+    .switch { position: relative; width: 44px; height: 24px; }
+    .switch input { display: none; }
+    .slider {
+      position: absolute; inset: 0;
+      background: #cbd5e1;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: #4a90d9; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* 탭 버튼 */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; justify-content: center; }
+    .tab-btn {
+      padding: 10px 18px; border: none; border-radius: 20px;
+      background: var(--tab-bg); color: var(--text); font-size: 14px; cursor: pointer; font-weight: bold;
+      transition: background 0.2s, color 0.2s;
+    }
+    .tab-btn:hover { background: #4a90d9; color: white; }
+    .tab-btn.active { background: var(--tab-active); color: white; }
+
+    /* 섹션 */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* 단어 카드 */
+    .card-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .card {
+      background: var(--card-bg); border-radius: 12px; padding: 16px 20px;
+      box-shadow: 0 2px 6px var(--card-shadow); min-width: 200px; flex: 1;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .card .en { font-size: 20px; font-weight: bold; color: var(--text); transition: color 0.3s; }
+    .card .pron { font-size: 13px; color: var(--text-faint); margin: 2px 0 4px; }
+    .card .ko { font-size: 15px; color: var(--text-sub); transition: color 0.3s; }
+    .card .example {
+      font-size: 13px; color: var(--example-text); margin-top: 8px;
+      border-top: 1px solid var(--example-bg); padding-top: 8px; transition: color 0.3s, border-color 0.3s;
+    }
+    .card .example span { color: #4a90d9; font-style: italic; }
+
+    /* 회화 카드 */
+    .phrase-card {
+      background: var(--card-bg); border-radius: 12px; padding: 16px 20px;
+      box-shadow: 0 2px 6px var(--card-shadow); margin-bottom: 12px;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .phrase-card .situation {
+      font-size: 12px; color: white; background: #4a90d9;
+      display: inline-block; padding: 2px 10px; border-radius: 10px; margin-bottom: 8px;
+    }
+    .phrase-card .en { font-size: 17px; font-weight: bold; color: var(--text); transition: color 0.3s; }
+    .phrase-card .pron { font-size: 13px; color: var(--text-faint); margin: 3px 0; }
+    .phrase-card .ko { font-size: 14px; color: var(--text-sub); transition: color 0.3s; }
+
+    /* 표지판 */
+    .sign-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .sign {
+      background: var(--sign-bg); color: white; border-radius: 8px; padding: 12px 18px;
+      text-align: center; min-width: 130px; flex: 1; transition: background 0.3s;
+    }
+    .sign .en { font-size: 16px; font-weight: bold; }
+    .sign .ko { font-size: 13px; color: var(--sign-sub); margin-top: 4px; transition: color 0.3s; }
+
+    /* 퀴즈 */
+    .quiz-box {
+      background: var(--quiz-bg); border-radius: 12px; padding: 24px;
+      box-shadow: 0 2px 6px var(--card-shadow); transition: background 0.3s;
+    }
+    .quiz-question { font-size: 22px; font-weight: bold; color: var(--text); margin-bottom: 16px; text-align: center; transition: color 0.3s; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-options button {
+      padding: 12px; border: 2px solid var(--quiz-border); border-radius: 8px;
+      background: var(--quiz-bg); color: var(--text-sub);
+      font-size: 15px; cursor: pointer; text-align: left;
+      transition: background 0.2s, color 0.2s, border-color 0.3s;
+    }
+    .quiz-options button:hover { background: var(--quiz-hover); }
+    .quiz-options button.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+    .quiz-options button.wrong   { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+    .quiz-result { text-align: center; margin-top: 16px; font-size: 16px; font-weight: bold; min-height: 24px; }
+    .quiz-nav { text-align: center; margin-top: 16px; }
+    .quiz-nav button {
+      padding: 10px 24px; background: #1a3a5c; color: white; border: none;
+      border-radius: 20px; font-size: 15px; cursor: pointer; margin: 4px;
+    }
+    .quiz-score { text-align: center; font-size: 15px; color: var(--score-color); margin-bottom: 16px; transition: color 0.3s; }
+  </style>
+</head>
+<body>
+
+  <!-- 다크/라이트 스위치 -->
+  <div class="theme-toggle">
+    <span class="theme-icon">☀️</span>
+    <label class="switch">
+      <input type="checkbox" id="themeToggle">
+      <span class="slider"></span>
+    </label>
+    <span class="theme-icon">🌙</span>
+  </div>
+
+  <h1>✈️ 공항 영어 단어장</h1>
+  <p class="subtitle">공항에서 꼭 필요한 영어 단어와 회화를 익혀보세요!</p>
+
+  <!-- 탭 메뉴 -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('vocab', event)">📖 핵심 단어</button>
+    <button class="tab-btn" onclick="showTab('phrase', event)">💬 필수 회화</button>
+    <button class="tab-btn" onclick="showTab('sign', event)">🪧 공항 표지판</button>
+    <button class="tab-btn" onclick="showTab('quiz', event)">🧠 단어 퀴즈</button>
+  </div>
+
+  <!-- ===== 1. 핵심 단어 ===== -->
+  <div id="vocab" class="section active">
+
+    <h2>🛫 탑승 수속</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="en">Passport</div>
+        <div class="pron">[패스포트]</div>
+        <div class="ko">여권</div>
+        <div class="example">예: <span>May I see your passport?</span><br>여권을 보여주시겠어요?</div>
+      </div>
+      <div class="card">
+        <div class="en">Boarding Pass</div>
+        <div class="pron">[보딩 패스]</div>
+        <div class="ko">탑승권</div>
+        <div class="example">예: <span>Here is your boarding pass.</span><br>탑승권 여기 있습니다.</div>
+      </div>
+      <div class="card">
+        <div class="en">Check-in</div>
+        <div class="pron">[체크인]</div>
+        <div class="ko">탑승 수속</div>
+        <div class="example">예: <span>Where is the check-in counter?</span><br>수속 카운터가 어디인가요?</div>
+      </div>
+      <div class="card">
+        <div class="en">Departure</div>
+        <div class="pron">[디파쳐]</div>
+        <div class="ko">출발</div>
+        <div class="example">예: <span>Departure time is 10 AM.</span><br>출발 시간은 오전 10시입니다.</div>
+      </div>
+      <div class="card">
+        <div class="en">Arrival</div>
+        <div class="pron">[어라이벌]</div>
+        <div class="ko">도착</div>
+        <div class="example">예: <span>Arrival gate B3.</span><br>도착 게이트 B3입니다.</div>
+      </div>
+      <div class="card">
+        <div class="en">Flight</div>
+        <div class="pron">[플라이트]</div>
+        <div class="ko">항공편</div>
+        <div class="example">예: <span>My flight is KE123.</span><br>제 항공편은 KE123입니다.</div>
+      </div>
+    </div>
+
+    <h2>🧳 수하물</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="en">Baggage / Luggage</div>
+        <div class="pron">[배기지 / 러기지]</div>
+        <div class="ko">수하물, 짐</div>
+        <div class="example">예: <span>How many bags can I check?</span><br>짐을 몇 개 맡길 수 있나요?</div>
+      </div>
+      <div class="card">
+        <div class="en">Carry-on</div>
+        <div class="pron">[캐리온]</div>
+        <div class="ko">기내 반입 짐</div>
+        <div class="example">예: <span>Is this carry-on allowed?</span><br>이거 기내 반입 되나요?</div>
+      </div>
+      <div class="card">
+        <div class="en">Overweight</div>
+        <div class="pron">[오버웨이트]</div>
+        <div class="ko">초과 무게</div>
+        <div class="example">예: <span>Your bag is overweight.</span><br>가방이 무게 초과입니다.</div>
+      </div>
+      <div class="card">
+        <div class="en">Baggage Claim</div>
+        <div class="pron">[배기지 클레임]</div>
+        <div class="ko">수하물 찾는 곳</div>
+        <div class="example">예: <span>Go to baggage claim area.</span><br>수하물 찾는 곳으로 가세요.</div>
+      </div>
+      <div class="card">
+        <div class="en">Lost Baggage</div>
+        <div class="pron">[로스트 배기지]</div>
+        <div class="ko">분실 수하물</div>
+        <div class="example">예: <span>My bag is lost.</span><br>제 짐이 분실되었어요.</div>
+      </div>
+    </div>
+
+    <h2>🛃 보안·출입국</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="en">Security Check</div>
+        <div class="pron">[시큐리티 체크]</div>
+        <div class="ko">보안 검사</div>
+        <div class="example">예: <span>Please remove your shoes.</span><br>신발을 벗어주세요.</div>
+      </div>
+      <div class="card">
+        <div class="en">Immigration</div>
+        <div class="pron">[이미그레이션]</div>
+        <div class="ko">출입국 심사</div>
+        <div class="example">예: <span>Go through immigration.</span><br>출입국 심사를 받으세요.</div>
+      </div>
+      <div class="card">
+        <div class="en">Customs</div>
+        <div class="pron">[커스텀즈]</div>
+        <div class="ko">세관</div>
+        <div class="example">예: <span>Anything to declare?</span><br>신고할 물건 있으신가요?</div>
+      </div>
+      <div class="card">
+        <div class="en">Visa</div>
+        <div class="pron">[비자]</div>
+        <div class="ko">비자 (입국 허가)</div>
+        <div class="example">예: <span>Do you have a visa?</span><br>비자 있으신가요?</div>
+      </div>
+      <div class="card">
+        <div class="en">Declaration Form</div>
+        <div class="pron">[데클러레이션 폼]</div>
+        <div class="ko">신고서</div>
+        <div class="example">예: <span>Fill out the declaration form.</span><br>신고서를 작성해 주세요.</div>
+      </div>
+    </div>
+
+    <h2>🚪 게이트·탑승</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="en">Gate</div>
+        <div class="pron">[게이트]</div>
+        <div class="ko">탑승구</div>
+        <div class="example">예: <span>Your gate is A12.</span><br>탑승구는 A12입니다.</div>
+      </div>
+      <div class="card">
+        <div class="en">Boarding</div>
+        <div class="pron">[보딩]</div>
+        <div class="ko">탑승</div>
+        <div class="example">예: <span>Now boarding flight KE123.</span><br>KE123편 탑승을 시작합니다.</div>
+      </div>
+      <div class="card">
+        <div class="en">Delayed</div>
+        <div class="pron">[딜레이드]</div>
+        <div class="ko">지연됨</div>
+        <div class="example">예: <span>The flight is delayed.</span><br>항공편이 지연되었습니다.</div>
+      </div>
+      <div class="card">
+        <div class="en">Cancelled</div>
+        <div class="pron">[캔슬드]</div>
+        <div class="ko">취소됨</div>
+        <div class="example">예: <span>The flight was cancelled.</span><br>항공편이 취소되었습니다.</div>
+      </div>
+      <div class="card">
+        <div class="en">Transit / Layover</div>
+        <div class="pron">[트랜짓 / 레이오버]</div>
+        <div class="ko">환승 / 경유</div>
+        <div class="example">예: <span>I have a 3-hour layover.</span><br>3시간 경유가 있습니다.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== 2. 필수 회화 ===== -->
+  <div id="phrase" class="section">
+
+    <h2>🎫 체크인 카운터에서</h2>
+    <div class="phrase-card">
+      <div class="situation">직원 → 나</div>
+      <div class="en">May I see your passport and ticket?</div>
+      <div class="pron">[메이 아이 씨 유어 패스포트 앤 티켓?]</div>
+      <div class="ko">여권과 티켓을 보여주시겠어요?</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">내가 물어볼 때</div>
+      <div class="en">I'd like a window seat, please.</div>
+      <div class="pron">[아이드 라이크 어 윈도우 씻, 플리즈]</div>
+      <div class="ko">창가 좌석으로 주세요.</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">내가 물어볼 때</div>
+      <div class="en">I'd like an aisle seat, please.</div>
+      <div class="pron">[아이드 라이크 언 아일 씻, 플리즈]</div>
+      <div class="ko">통로 좌석으로 주세요.</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">내가 물어볼 때</div>
+      <div class="en">How many bags can I check in?</div>
+      <div class="pron">[하우 매니 배그즈 캔 아이 체킹?]</div>
+      <div class="ko">짐을 몇 개까지 맡길 수 있나요?</div>
+    </div>
+
+    <h2>🛡️ 보안 검사에서</h2>
+    <div class="phrase-card">
+      <div class="situation">직원 → 나</div>
+      <div class="en">Please remove your belt and shoes.</div>
+      <div class="pron">[플리즈 리무브 유어 벨트 앤 슈즈]</div>
+      <div class="ko">벨트와 신발을 벗어주세요.</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">직원 → 나</div>
+      <div class="en">Take out your laptop, please.</div>
+      <div class="pron">[테이크 아웃 유어 랩탑, 플리즈]</div>
+      <div class="ko">노트북을 꺼내주세요.</div>
+    </div>
+
+    <h2>🛂 입국 심사에서</h2>
+    <div class="phrase-card">
+      <div class="situation">직원 → 나</div>
+      <div class="en">What is the purpose of your visit?</div>
+      <div class="pron">[왓 이즈 더 퍼포스 오브 유어 비짓?]</div>
+      <div class="ko">방문 목적이 무엇인가요?</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">내 대답 (관광)</div>
+      <div class="en">I'm here for sightseeing / tourism.</div>
+      <div class="pron">[아임 히어 포 사이트씨잉 / 투어리즘]</div>
+      <div class="ko">관광 목적으로 왔습니다.</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">내 대답 (출장)</div>
+      <div class="en">I'm here on business.</div>
+      <div class="pron">[아임 히어 온 비즈니스]</div>
+      <div class="ko">출장으로 왔습니다.</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">직원 → 나</div>
+      <div class="en">How long will you stay?</div>
+      <div class="pron">[하우 롱 윌 유 스테이?]</div>
+      <div class="ko">얼마나 머무실 예정인가요?</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">내 대답</div>
+      <div class="en">I'll stay for 7 days.</div>
+      <div class="pron">[아일 스테이 포 세븐 데이즈]</div>
+      <div class="ko">7일 머물 예정입니다.</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">직원 → 나</div>
+      <div class="en">Where will you be staying?</div>
+      <div class="pron">[웨어 윌 유 비 스테잉?]</div>
+      <div class="ko">어디에서 묵으실 예정인가요?</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">내 대답</div>
+      <div class="en">I'll be staying at the Hilton Hotel.</div>
+      <div class="pron">[아일 비 스테잉 앳 더 힐튼 호텔]</div>
+      <div class="ko">힐튼 호텔에 묵을 예정입니다.</div>
+    </div>
+
+    <h2>🧳 수하물 분실 시</h2>
+    <div class="phrase-card">
+      <div class="situation">내가 신고할 때</div>
+      <div class="en">I can't find my baggage.</div>
+      <div class="pron">[아이 캔트 파인드 마이 배기지]</div>
+      <div class="ko">제 짐을 찾을 수 없어요.</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">내가 신고할 때</div>
+      <div class="en">My luggage hasn't come out yet.</div>
+      <div class="pron">[마이 러기지 해즌트 컴 아웃 옛]</div>
+      <div class="ko">제 짐이 아직 안 나왔어요.</div>
+    </div>
+
+    <h2>🆘 긴급 상황</h2>
+    <div class="phrase-card">
+      <div class="situation">길을 모를 때</div>
+      <div class="en">Where is gate A12?</div>
+      <div class="pron">[웨어 이즈 게이트 에이 트웰브?]</div>
+      <div class="ko">A12 게이트가 어디인가요?</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">놓칠 것 같을 때</div>
+      <div class="en">I think I'm going to miss my flight.</div>
+      <div class="pron">[아이 띵크 아임 고잉 투 미스 마이 플라이트]</div>
+      <div class="ko">비행기를 놓칠 것 같아요.</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">이해 못했을 때</div>
+      <div class="en">Could you speak more slowly, please?</div>
+      <div class="pron">[쿠드 유 스픽 모어 슬로울리, 플리즈?]</div>
+      <div class="ko">좀 더 천천히 말씀해 주시겠어요?</div>
+    </div>
+    <div class="phrase-card">
+      <div class="situation">이해 못했을 때</div>
+      <div class="en">Could you write it down, please?</div>
+      <div class="pron">[쿠드 유 라이트 잇 다운, 플리즈?]</div>
+      <div class="ko">적어 주실 수 있나요?</div>
+    </div>
+
+  </div>
+
+  <!-- ===== 3. 공항 표지판 ===== -->
+  <div id="sign" class="section">
+
+    <h2>🪧 공항에서 자주 보이는 표지판</h2>
+
+    <h3>출발 관련</h3>
+    <div class="sign-grid">
+      <div class="sign"><div class="en">DEPARTURES</div><div class="ko">출발</div></div>
+      <div class="sign"><div class="en">CHECK-IN</div><div class="ko">탑승 수속</div></div>
+      <div class="sign"><div class="en">BOARDING GATE</div><div class="ko">탑승 게이트</div></div>
+      <div class="sign"><div class="en">SECURITY CHECK</div><div class="ko">보안 검사</div></div>
+      <div class="sign"><div class="en">DUTY FREE</div><div class="ko">면세점</div></div>
+    </div>
+
+    <h3>도착 관련</h3>
+    <div class="sign-grid">
+      <div class="sign"><div class="en">ARRIVALS</div><div class="ko">도착</div></div>
+      <div class="sign"><div class="en">BAGGAGE CLAIM</div><div class="ko">수하물 찾는 곳</div></div>
+      <div class="sign"><div class="en">IMMIGRATION</div><div class="ko">출입국 심사</div></div>
+      <div class="sign"><div class="en">CUSTOMS</div><div class="ko">세관</div></div>
+      <div class="sign"><div class="en">NOTHING TO DECLARE</div><div class="ko">신고 없음</div></div>
+    </div>
+
+    <h3>편의시설</h3>
+    <div class="sign-grid">
+      <div class="sign"><div class="en">RESTROOM / TOILET</div><div class="ko">화장실</div></div>
+      <div class="sign"><div class="en">INFORMATION</div><div class="ko">안내소</div></div>
+      <div class="sign"><div class="en">LOST & FOUND</div><div class="ko">분실물 센터</div></div>
+      <div class="sign"><div class="en">CURRENCY EXCHANGE</div><div class="ko">환전소</div></div>
+      <div class="sign"><div class="en">ATM</div><div class="ko">현금인출기</div></div>
+      <div class="sign"><div class="en">TRANSIT HOTEL</div><div class="ko">환승 호텔</div></div>
+      <div class="sign"><div class="en">LOUNGE</div><div class="ko">라운지</div></div>
+      <div class="sign"><div class="en">SMOKING AREA</div><div class="ko">흡연 구역</div></div>
+    </div>
+
+    <h3>교통</h3>
+    <div class="sign-grid">
+      <div class="sign"><div class="en">TAXI</div><div class="ko">택시</div></div>
+      <div class="sign"><div class="en">BUS STOP</div><div class="ko">버스 정류장</div></div>
+      <div class="sign"><div class="en">SUBWAY / METRO</div><div class="ko">지하철</div></div>
+      <div class="sign"><div class="en">RENTAL CAR</div><div class="ko">렌터카</div></div>
+      <div class="sign"><div class="en">SHUTTLE BUS</div><div class="ko">셔틀버스</div></div>
+    </div>
+
+  </div>
+
+  <!-- ===== 4. 퀴즈 ===== -->
+  <div id="quiz" class="section">
+
+    <h2>🧠 단어 퀴즈</h2>
+    <p style="color:var(--text-muted);margin-bottom:16px;">영어 단어를 보고 올바른 한국어 뜻을 선택하세요!</p>
+
+    <div class="quiz-box">
+      <div class="quiz-score" id="quiz-score">문제 1 / 10</div>
+      <div class="quiz-question" id="quiz-question">Loading...</div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-result" id="quiz-result"></div>
+      <div class="quiz-nav">
+        <button onclick="nextQuestion()" id="next-btn" style="display:none;">다음 문제 →</button>
+        <button onclick="restartQuiz()" id="restart-btn" style="display:none;">다시 시작</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ── 다크/라이트 모드 ──
+    const toggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+    toggle.checked = saved === 'dark';
+    toggle.addEventListener('change', () => {
+      const theme = toggle.checked ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    });
+
+    // ── 탭 전환 ──
+    function showTab(id, e) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      e.target.classList.add('active');
+      if (id === 'quiz') initQuiz();
+    }
+
+    // ── 퀴즈 ──
+    const quizData = [
+      { q: 'Passport', a: '여권', wrong: ['탑승권', '수하물', '비자'] },
+      { q: 'Boarding Pass', a: '탑승권', wrong: ['여권', '세관', '게이트'] },
+      { q: 'Departure', a: '출발', wrong: ['도착', '환승', '지연'] },
+      { q: 'Arrival', a: '도착', wrong: ['출발', '탑승', '취소'] },
+      { q: 'Baggage Claim', a: '수하물 찾는 곳', wrong: ['보안 검사', '면세점', '출입국 심사'] },
+      { q: 'Immigration', a: '출입국 심사', wrong: ['세관', '보안 검사', '수하물'] },
+      { q: 'Customs', a: '세관', wrong: ['출입국 심사', '환전소', '탑승구'] },
+      { q: 'Carry-on', a: '기내 반입 짐', wrong: ['초과 수하물', '분실 짐', '위탁 수하물'] },
+      { q: 'Delayed', a: '지연됨', wrong: ['취소됨', '탑승 완료', '도착함'] },
+      { q: 'Transit', a: '환승', wrong: ['입국', '출국', '탑승'] },
+      { q: 'Duty Free', a: '면세점', wrong: ['환전소', '안내소', '라운지'] },
+      { q: 'Security Check', a: '보안 검사', wrong: ['세관 검사', '수하물 검사', '입국 심사'] },
+    ];
+
+    let questions = [], current = 0, score = 0, answered = false;
+    function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+    function initQuiz() {
+      questions = shuffle([...quizData]).slice(0, 10);
+      current = 0; score = 0;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      answered = false;
+      const q = questions[current];
+      document.getElementById('quiz-score').textContent = `문제 ${current + 1} / ${questions.length}  |  점수: ${score}`;
+      document.getElementById('quiz-question').textContent = q.q;
+      document.getElementById('quiz-result').textContent = '';
+      document.getElementById('next-btn').style.display = 'none';
+      document.getElementById('restart-btn').style.display = 'none';
+
+      const options = shuffle([q.a, ...q.wrong.slice(0, 3)]);
+      const container = document.getElementById('quiz-options');
+      container.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(btn, opt, q.a);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(btn, selected, correct) {
+      if (answered) return;
+      answered = true;
+      document.querySelectorAll('#quiz-options button').forEach(b => {
+        b.disabled = true;
+        if (b.textContent === correct) b.classList.add('correct');
+      });
+      if (selected === correct) {
+        score++;
+        btn.classList.add('correct');
+        document.getElementById('quiz-result').textContent = '⭕ 정답입니다!';
+        document.getElementById('quiz-result').style.color = '#28a745';
+      } else {
+        btn.classList.add('wrong');
+        document.getElementById('quiz-result').textContent = `❌ 틀렸어요. 정답: ${correct}`;
+        document.getElementById('quiz-result').style.color = '#dc3545';
+      }
+      document.getElementById('quiz-score').textContent = `문제 ${current + 1} / ${questions.length}  |  점수: ${score}`;
+      if (current + 1 < questions.length) {
+        document.getElementById('next-btn').style.display = 'inline-block';
+      } else {
+        setTimeout(() => showFinalScore(), 800);
+      }
+    }
+
+    function nextQuestion() { current++; showQuestion(); }
+
+    function showFinalScore() {
+      document.getElementById('quiz-question').textContent = `최종 점수: ${score} / ${questions.length}`;
+      document.getElementById('quiz-options').innerHTML = '';
+      const msg = score >= 9 ? '훌륭해요! 공항 준비 완료!' : score >= 6 ? '잘 하셨어요! 조금만 더 연습해요.' : '조금 더 공부해 봐요!';
+      document.getElementById('quiz-result').textContent = msg;
+      document.getElementById('quiz-result').style.color = '#1a3a5c';
+      document.getElementById('restart-btn').style.display = 'inline-block';
+    }
+
+    function restartQuiz() { initQuiz(); }
+
+    window.onload = () => initQuiz();
+  </script>
+
+</body>
+</html>
