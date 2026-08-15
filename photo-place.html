@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사진으로 위치 찾기 - 중심 편향 데모</title>
+  <style>
+    /* ── 테마 변수 ── */
+    :root {
+      --bg:           #f0f4ff;
+      --card-bg:      #ffffff;
+      --text:         #2d3748;
+      --text-muted:   #4b5563;
+      --text-faint:   #9ca3af;
+      --border:       #e5e7eb;
+      --accent:       #4f46e5;
+      --accent-light: #ede9fe;
+      --accent-text:  #4f46e5;
+      --nav-link:     #4b5563;
+      --note-bg:      #fef3c7;
+      --note-border:  #f59e0b;
+      --note-text:    #92400e;
+      --quote-bg:     #eff6ff;
+      --quote-border: #3b82f6;
+      --quote-text:   #1e40af;
+      --demo-bg:      #f9fafb;
+      --th-bg:        #ede9fe;
+      --th-text:      #4f46e5;
+      --sum-th-bg:    #4f46e5;
+      --toggle-bg:    #ffffff;
+      --toggle-shadow: rgba(0,0,0,0.12);
+      --tag-table-hover: #fafafa;
+      --header-from:  #4f46e5;
+      --header-to:    #7c3aed;
+      --badge-bg:     rgba(255,255,255,0.25);
+      --back-top:     #4f46e5;
+      --drop-bg:      #f8faff;
+      --canvas-bg:    #eef2f7;
+    }
+    [data-theme="dark"] {
+      --bg:           #0f172a;
+      --card-bg:      #1e293b;
+      --text:         #e2e8f0;
+      --text-muted:   #94a3b8;
+      --text-faint:   #475569;
+      --border:       #334155;
+      --accent:       #818cf8;
+      --accent-light: #1e1b4b;
+      --accent-text:  #a5b4fc;
+      --nav-link:     #94a3b8;
+      --note-bg:      #2d2008;
+      --note-border:  #d97706;
+      --note-text:    #fde68a;
+      --quote-bg:     #0c1a3a;
+      --quote-border: #3b82f6;
+      --quote-text:   #93c5fd;
+      --demo-bg:      #0f172a;
+      --th-bg:        #1e1b4b;
+      --th-text:      #a5b4fc;
+      --sum-th-bg:    #3730a3;
+      --toggle-bg:    #1e293b;
+      --toggle-shadow: rgba(0,0,0,0.4);
+      --tag-table-hover: #263449;
+      --header-from:  #3730a3;
+      --header-to:    #5b21b6;
+      --badge-bg:     rgba(255,255,255,0.15);
+      --back-top:     #6366f1;
+      --drop-bg:      #172033;
+      --canvas-bg:    #0b1220;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ── 다크/라이트 스위치 ── */
+    .theme-toggle {
+      position: fixed;
+      top: 16px; right: 16px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--toggle-bg);
+      padding: 7px 14px;
+      border-radius: 30px;
+      box-shadow: 0 2px 12px var(--toggle-shadow);
+      transition: background 0.3s;
+    }
+    .theme-icon { font-size: 15px; line-height: 1; }
+    .switch { position: relative; width: 44px; height: 24px; }
+    .switch input { display: none; }
+    .slider {
+      position: absolute; inset: 0;
+      background: #cbd5e1;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: #6366f1; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* ── 헤더 ── */
+    header {
+      background: linear-gradient(135deg, var(--header-from), var(--header-to));
+      color: white;
+      text-align: center;
+      padding: 60px 20px 50px;
+      transition: background 0.3s;
+    }
+    header h1 { font-size: 2.6rem; letter-spacing: -1px; margin-bottom: 10px; }
+    header p  { font-size: 1.05rem; opacity: 0.85; max-width: 640px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 20px;
+      padding: 4px 16px;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+
+    /* ── 레이아웃 ── */
+    .layout {
+      display: flex;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      gap: 30px;
+      align-items: flex-start;
+    }
+
+    /* ── 사이드바 ── */
+    nav {
+      width: 220px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 20px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px var(--toggle-shadow);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    nav h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-faint);
+      margin-bottom: 12px;
+    }
+    nav ol { list-style: none; counter-reset: nav-counter; }
+    nav ol li { counter-increment: nav-counter; margin-bottom: 4px; }
+    nav ol li::before { content: counter(nav-counter) ". "; color: #a5b4fc; font-weight: bold; font-size: 0.8rem; }
+    nav a { text-decoration: none; color: var(--nav-link); font-size: 0.88rem; transition: color 0.2s; }
+    nav a:hover { color: var(--accent); }
+
+    main { flex: 1; min-width: 0; }
+
+    /* ── 섹션 카드 ── */
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 20px var(--toggle-shadow);
+      border-top: 4px solid var(--accent);
+      transition: background 0.3s, box-shadow 0.3s, border-color 0.3s;
+    }
+    .section-card h2 {
+      font-size: 1.35rem;
+      color: var(--accent-text);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-card h2 .icon {
+      width: 36px; height: 36px;
+      background: var(--accent-light);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .section-card h3 {
+      font-size: 1rem;
+      color: var(--text);
+      margin: 22px 0 10px;
+      padding-left: 10px;
+      border-left: 3px solid #a5b4fc;
+    }
+    .section-card p { margin-bottom: 12px; color: var(--text-muted); }
+
+    /* ── 알림 박스 ── */
+    .note {
+      background: var(--note-bg);
+      border-left: 4px solid var(--note-border);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      font-size: 0.93rem;
+      margin: 14px 0;
+      color: var(--note-text);
+      transition: background 0.3s, color 0.3s;
+    }
+    .quote {
+      background: var(--quote-bg);
+      border-left: 4px solid var(--quote-border);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      color: var(--quote-text);
+      margin: 14px 0;
+      font-size: 0.93rem;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ── 업로드 영역 ── */
+    .dropzone {
+      border: 2px dashed var(--accent);
+      border-radius: 16px;
+      background: var(--drop-bg);
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .dropzone:hover, .dropzone.over { background: var(--accent-light); border-color: var(--accent-text); }
+    .dropzone .big { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+    .dropzone strong { display: block; color: var(--text); font-size: 1rem; }
+    .dropzone span { font-size: 0.85rem; color: var(--text-muted); }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 20px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-size: 0.88rem;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn.ghost {
+      background: transparent;
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+    }
+    .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── 결과 영역 ── */
+    .result-grid { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+    .canvas-wrap {
+      flex: 1 1 380px;
+      min-width: 280px;
+      background: var(--canvas-bg);
+      border-radius: 14px;
+      padding: 10px;
+      transition: background 0.3s;
+    }
+    .canvas-wrap canvas { width: 100%; height: auto; display: block; border-radius: 8px; }
+    .side-panel { flex: 1 1 280px; min-width: 260px; }
+
+    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg label {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .seg input { display: none; }
+    .seg input:checked + span { color: var(--accent-text); }
+    .seg label:has(input:checked) { background: var(--accent-light); border-color: var(--accent); color: var(--accent-text); }
+    .range-row { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--text-muted); }
+    .range-row input[type=range] { flex: 1; accent-color: var(--accent); }
+    .range-row output { font-variant-numeric: tabular-nums; color: var(--accent-text); font-weight: bold; min-width: 42px; text-align: right; }
+
+    .kv { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+    .kv th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--text-faint);
+      font-weight: normal;
+      white-space: nowrap;
+      width: 38%;
+      vertical-align: top;
+    }
+    .kv td { padding: 8px 10px; font-size: 0.88rem; color: var(--text); border-bottom: 1px solid var(--border); word-break: break-all; }
+    .kv tr:last-child td { border-bottom: none; }
+    .kv td.miss { color: var(--text-faint); }
+
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-muted); margin-top: 10px; }
+    .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+
+    .chip {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent-text);
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 0.78rem;
+      margin: 2px 4px 2px 0;
+    }
+
+    .crops { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+    .crop-box { flex: 1 1 200px; min-width: 180px; text-align: center; }
+    .crop-box canvas {
+      width: 100%; height: auto;
+      border-radius: 10px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+    }
+    .crop-box p { font-size: 0.8rem; margin: 8px 0 0; }
+
+    .hidden { display: none !important; }
+
+    /* ── 표 ── */
+    .tag-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .tag-table th { background: var(--th-bg); color: var(--th-text); padding: 10px 14px; text-align: left; font-size: 0.85rem; transition: background 0.3s; }
+    .tag-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem; color: var(--text); transition: border-color 0.3s; }
+    .tag-table tr:last-child td { border-bottom: none; }
+    .tag-table tr:hover td { background: var(--tag-table-hover); }
+
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-size: 0.84rem;
+      overflow-x: auto;
+      margin: 12px 0;
+      line-height: 1.7;
+    }
+    code {
+      background: var(--accent-light);
+      color: var(--accent-text);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+
+    .steps { list-style: none; counter-reset: s; }
+    .steps li {
+      counter-increment: s;
+      position: relative;
+      padding-left: 42px;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+    .steps li::before {
+      content: counter(s);
+      position: absolute; left: 0; top: 1px;
+      width: 28px; height: 28px;
+      background: var(--accent-light);
+      color: var(--accent-text);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 0.85rem;
+    }
+    .steps li strong { color: var(--text); display: block; }
+
+    /* ── 푸터 ── */
+    footer { text-align: center; padding: 40px 20px; color: var(--text-faint); font-size: 0.88rem; }
+    .back-top {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 24px;
+      background: var(--back-top);
+      color: white;
+      text-decoration: none;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      transition: opacity 0.2s;
+    }
+    .back-top:hover { opacity: 0.85; }
+
+    @media (max-width: 700px) {
+      .layout { flex-direction: column; }
+      nav { width: 100%; position: static; }
+      header h1 { font-size: 1.9rem; }
+      .section-card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 다크/라이트 스위치 -->
+  <div class="theme-toggle">
+    <span class="theme-icon">☀️</span>
+    <label class="switch">
+      <input type="checkbox" id="themeToggle">
+      <span class="slider"></span>
+    </label>
+    <span class="theme-icon">🌙</span>
+  </div>
+
+  <!-- 헤더 -->
+  <header>
+    <div class="badge">사진 → 장소 추정 데모</div>
+    <h1>이 사진, 어디서 찍었을까?</h1>
+    <p>EXIF의 위치 정보를 읽고, "사람은 찍고 싶은 것을 화면 중앙에 둔다"는 가정으로
+       사진 속 진짜 피사체 영역을 추정합니다. 모든 처리는 브라우저 안에서만 이뤄집니다.</p>
+  </header>
+
+  <div class="layout">
+
+    <!-- 사이드바 목차 -->
+    <nav>
+      <h3>목차</h3>
+      <ol>
+        <li><a href="#upload">사진 올리기</a></li>
+        <li><a href="#analysis">분석 결과</a></li>
+        <li><a href="#crop">피사체 크롭</a></li>
+        <li><a href="#next">다음 단계</a></li>
+        <li><a href="#how">원리 설명</a></li>
+        <li><a href="#limit">한계</a></li>
+      </ol>
+    </nav>
+
+    <main>
+
+      <!-- 1. 업로드 -->
+      <div class="section-card" id="upload">
+        <h2><span class="icon">📷</span> 사진 올리기</h2>
+        <p>야외에서 찍은 사진일수록 잘 동작합니다. 간판이나 건물이 보이면 더 좋습니다.</p>
+
+        <div class="dropzone" id="dropzone">
+          <span class="big">🖼️</span>
+          <strong>여기에 사진을 끌어다 놓으세요</strong>
+          <span>또는 클릭해서 파일 선택 · JPEG 권장</span>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="pickBtn">파일 선택</button>
+          <button class="btn ghost" id="camBtn">카메라로 촬영</button>
+        </div>
+
+        <input type="file" id="fileInput" accept="image/*" class="hidden">
+        <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden">
+
+        <div class="note">
+          🔒 사진은 <strong>어디에도 업로드되지 않습니다.</strong>
+          파일을 읽고 분석하는 전 과정이 이 페이지의 자바스크립트 안에서만 실행됩니다.
+        </div>
+      </div>
+
+      <!-- 2. 분석 결과 -->
+      <div class="section-card hidden" id="analysis">
+        <h2><span class="icon">🔍</span> 분석 결과</h2>
+
+        <div class="result-grid">
+          <div class="canvas-wrap">
+            <canvas id="mainCanvas"></canvas>
+            <div class="legend">
+              <span><i style="background:#22c55e"></i>추정 피사체</span>
+              <span><i style="background:#f59e0b"></i>중앙 크롭</span>
+              <span><i style="background:#ef4444"></i>EXIF 초점 영역</span>
+            </div>
+          </div>
+
+          <div class="side-panel">
+            <div class="controls">
+              <div class="seg" id="overlaySeg">
+                <label><input type="radio" name="ov" value="none"><span>원본</span></label>
+                <label><input type="radio" name="ov" value="center"><span>중심 가중치</span></label>
+                <label><input type="radio" name="ov" value="sharp"><span>선명도</span></label>
+                <label><input type="radio" name="ov" value="combo" checked><span>종합 점수</span></label>
+              </div>
+              <div class="range-row">
+                <span>중심&nbsp;가중치</span>
+                <input type="range" id="betaRange" min="0" max="100" value="60">
+                <output id="betaOut">60%</output>
+              </div>
+              <div class="range-row">
+                <span>중앙&nbsp;크롭</span>
+                <input type="range" id="cropRange" min="20" max="90" value="50">
+                <output id="cropOut">50%</output>
+              </div>
+            </div>
+
+            <table class="kv" id="metaTable"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 크롭 -->
+      <div class="section-card hidden" id="crop">
+        <h2><span class="icon">✂️</span> 피사체 크롭</h2>
+        <p>원본 전체와 크롭본을 <strong>둘 다</strong> 검색에 넣고 결과를 비교하는 게 요령입니다.
+           옆 가게 간판이 주인공을 이기는 문제를 크롭이 걸러줍니다.</p>
+
+        <div class="crops">
+          <div class="crop-box">
+            <canvas id="subjectCanvas"></canvas>
+            <p><strong>추정 피사체</strong><br><span id="subjectInfo" style="color:var(--text-muted)"></span></p>
+          </div>
+          <div class="crop-box">
+            <canvas id="centerCanvas"></canvas>
+            <p><strong>중앙 크롭</strong><br><span id="centerInfo" style="color:var(--text-muted)"></span></p>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="dlSubject">피사체 크롭 저장</button>
+          <button class="btn ghost" id="dlCenter">중앙 크롭 저장</button>
+        </div>
+      </div>
+
+      <!-- 4. 다음 단계 -->
+      <div class="section-card hidden" id="next">
+        <h2><span class="icon">🗺️</span> 다음 단계</h2>
+        <div id="nextBody"></div>
+      </div>
+
+      <!-- 5. 원리 -->
+      <div class="section-card" id="how">
+        <h2><span class="icon">🧠</span> 어떻게 추정하나</h2>
+
+        <div class="quote">
+          초점(sharpness)은 실패할 수 있지만, 구도(composition)는 잘 실패하지 않는다.
+          그래서 <strong>중심 가중치를 주력으로, 선명도를 보조로</strong> 씁니다.
+        </div>
+
+        <ol class="steps">
+          <li><strong>EXIF 읽기</strong>
+            JPEG의 APP1 세그먼트를 직접 파싱해 GPS 좌표, 촬영 방향(GPSImgDirection),
+            촬영 시각, 기기명, 그리고 <code>SubjectArea</code>(0x9214) 태그를 꺼냅니다.
+            SubjectArea는 카메라가 "내가 여기에 초점을 맞췄다"고 스스로 기록해둔 값이라,
+            있으면 추측할 필요가 없습니다.</li>
+          <li><strong>중심 가중치 맵</strong>
+            이미지를 격자로 나누고 중앙에서 멀어질수록 값이 떨어지는 가우시안 가중치를 줍니다.
+            사람이 피사체를 가운데 두는 습관을 그대로 수식으로 옮긴 것으로, 컴퓨터 비전에서는
+            center prior라고 부릅니다.</li>
+          <li><strong>선명도 맵</strong>
+            각 격자 칸에서 라플라시안 필터의 평균 절댓값을 구합니다.
+            초점이 맞은 영역은 경계가 뚜렷해 값이 크고, 흐린 배경은 작습니다.</li>
+          <li><strong>종합 점수 → 피사체 영역</strong>
+            두 맵을 가중 합산한 뒤 최고점 칸에서 시작해 인접한 고득점 칸들을 이어붙여
+            하나의 사각형으로 만듭니다. 초점이 엉뚱한 곳에 맞은 사진에서도
+            중심 가중치가 버텨주기 때문에 결과가 크게 무너지지 않습니다.</li>
+        </ol>
+
+        <h3>서버를 붙인다면</h3>
+        <p>이 데모 다음 단계는 크롭 이미지를 API에 넘기는 것입니다. API 키가 노출되면 안 되니
+           실제로는 아래 호출을 서버에서 감싸야 합니다.</p>
+        <pre><code>// 1) 유명 랜드마크인가?
+POST https://vision.googleapis.com/v1/images:annotate
+{ "requests": [{ "image": {...}, "features": [{ "type": "LANDMARK_DETECTION" }] }] }
+// → 이름 + 위경도 + 신뢰도를 바로 반환
+
+// 2) 아니면 간판 글씨를 읽어서 장소로 매칭
+//    features: [{ "type": "TEXT_DETECTION" }] → "○○커피 2호점"
+POST https://places.googleapis.com/v1/places:searchText
+{ "textQuery": "○○커피", "locationBias": { "circle": {
+    "center": { "latitude": 37.5, "longitude": 127.0 }, "radius": 200 } } }</code></pre>
+        <div class="note">
+          EXIF GPS가 대략만 있어도 <code>locationBias</code> 덕분에 매칭률이 급등합니다.
+          "스타벅스" 같은 체인은 위치 힌트 없이는 전 세계에 수만 개니까요.
+        </div>
+      </div>
+
+      <!-- 6. 한계 -->
+      <div class="section-card" id="limit">
+        <h2><span class="icon">⚠️</span> 한계</h2>
+        <table class="tag-table">
+          <tr><th>상황</th><th>결과</th></tr>
+          <tr><td>카톡·인스타를 거친 사진</td><td>EXIF가 통째로 제거되어 GPS를 못 읽습니다. 구도 분석만 동작합니다.</td></tr>
+          <tr><td>HEIC(아이폰 원본) 파일</td><td>브라우저가 디코딩을 못 할 수 있습니다. 공유 시 JPEG로 변환해서 올려주세요.</td></tr>
+          <tr><td>간판이 없는 골목·자연 풍경</td><td>OCR이 읽을 게 없어 랜드마크 검색이나 이미지 매칭에 의존해야 합니다.</td></tr>
+          <tr><td>인물 위주 사진</td><td>피사체가 사람이라 장소 단서가 배경에 있습니다. 이때는 크롭이 오히려 방해가 됩니다.</td></tr>
+          <tr><td>실내</td><td>이 데모의 대상이 아닙니다.</td></tr>
+        </table>
+        <div class="note">
+          타인의 사진에서 위치를 추정하는 기능은 프라이버시 문제가 생길 수 있습니다.
+          서비스로 만든다면 "본인이 찍은 사진만" 같은 선을 미리 그어두는 편이 안전합니다.
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- 푸터 -->
+  <footer>
+    <p>브라우저에서만 동작하는 데모입니다 · 사진은 서버로 전송되지 않습니다</p>
+    <a href="#" class="back-top">맨 위로 이동</a>
+  </footer>
+
+  <script>
+  /* ─────────────────────────────────────────
+     테마 스위치
+     ───────────────────────────────────────── */
+  const toggle = document.getElementById('themeToggle');
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  toggle.checked = saved === 'dark';
+  toggle.addEventListener('change', () => {
+    const theme = toggle.checked ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+  });
+
+  /* ─────────────────────────────────────────
+     EXIF 파서 (외부 라이브러리 없이 직접 구현)
+     JPEG → APP1 세그먼트 → TIFF 헤더 → IFD
+     ───────────────────────────────────────── */
+  const TYPE_SIZE = { 1:1, 2:1, 3:2, 4:4, 5:8, 6:1, 7:1, 8:2, 9:4, 10:8, 11:4, 12:8 };
+
+  function readValue(view, tiffStart, entryOffset, little) {
+    const type  = view.getUint16(entryOffset + 2, little);
+    const count = view.getUint32(entryOffset + 4, little);
+    const unit  = TYPE_SIZE[type] || 1;
+    const size  = unit * count;
+    if (count === 0 || count > 100000) return null;
+
+    let valOff = entryOffset + 8;
+    if (size > 4) valOff = tiffStart + view.getUint32(entryOffset + 8, little);
+    if (valOff < 0 || valOff + size > view.byteLength) return null;
+
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const o = valOff + i * unit;
+      switch (type) {
+        case 1: case 7: out.push(view.getUint8(o)); break;
+        case 2: out.push(String.fromCharCode(view.getUint8(o))); break;
+        case 3: out.push(view.getUint16(o, little)); break;
+        case 4: out.push(view.getUint32(o, little)); break;
+        case 5: { const n = view.getUint32(o, little), d = view.getUint32(o + 4, little);
+                  out.push(d === 0 ? 0 : n / d); break; }
+        case 9: out.push(view.getInt32(o, little)); break;
+        case 10: { const n = view.getInt32(o, little), d = view.getInt32(o + 4, little);
+                   out.push(d === 0 ? 0 : n / d); break; }
+        default: out.push(view.getUint8(o));
+      }
+    }
+    if (type === 2) return out.join('').replace(/\0.*$/, '').trim();
+    return count === 1 ? out[0] : out;
+  }
+
+  function readIFD(view, tiffStart, ifdOffset, little, dict) {
+    if (ifdOffset + 2 > view.byteLength) return;
+    const n = view.getUint16(ifdOffset, little);
+    if (n > 512) return; // 손상된 파일 방어
+    for (let i = 0; i < n; i++) {
+      const e = ifdOffset + 2 + i * 12;
+      if (e + 12 > view.byteLength) break;
+      dict[view.getUint16(e, little)] = readValue(view, tiffStart, e, little);
+    }
+  }
+
+  function parseExif(buffer) {
+    const view = new DataView(buffer);
+    if (view.byteLength < 4 || view.getUint16(0) !== 0xFFD8) return null; // JPEG 아님
+
+    let offset = 2;
+    while (offset + 4 <= view.byteLength) {
+      if (view.getUint8(offset) !== 0xFF) { offset++; continue; }
+      const marker = view.getUint8(offset + 1);
+      if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) { offset += 2; continue; }
+      if (marker === 0xDA || marker === 0xD9) break; // 여기부터는 이미지 데이터
+      const size = view.getUint16(offset + 2);
+      if (size < 2) break;
+
+      if (marker === 0xE1 && offset + 10 <= view.byteLength &&
+          view.getUint32(offset + 4) === 0x45786966 /* "Exif" */ &&
+          view.getUint16(offset + 8) === 0x0000) {
+        return readTiff(view, offset + 10);
+      }
+      offset += 2 + size;
+    }
+    return null;
+  }
+
+  function readTiff(view, s) {
+    if (s + 8 > view.byteLength) return null;
+    const bo = view.getUint16(s);
+    let little;
+    if (bo === 0x4949) little = true;
+    else if (bo === 0x4D4D) little = false;
+    else return null;
+    if (view.getUint16(s + 2, little) !== 42) return null;
+
+    const ifd0 = {}, exif = {}, gps = {};
+    readIFD(view, s, s + view.getUint32(s + 4, little), little, ifd0);
+    if (ifd0[0x8769]) readIFD(view, s, s + ifd0[0x8769], little, exif);
+    if (ifd0[0x8825]) readIFD(view, s, s + ifd0[0x8825], little, gps);
+    return { ifd0, exif, gps };
+  }
+
+  function dmsToDeg(arr, ref) {
+    if (!Array.isArray(arr) || arr.length < 3) return null;
+    let deg = arr[0] + arr[1] / 60 + arr[2] / 3600;
+    if (ref === 'S' || ref === 'W') deg = -deg;
+    return deg;
+  }
+
+  /* EXIF Orientation(1~8)에 맞춰 정규화 좌표를 회전/반전 */
+  function applyOrientation(x, y, o) {
+    switch (o) {
+      case 2: return [1 - x, y];
+      case 3: return [1 - x, 1 - y];
+      case 4: return [x, 1 - y];
+      case 5: return [y, x];
+      case 6: return [1 - y, x];
+      case 7: return [1 - y, 1 - x];
+      case 8: return [y, 1 - x];
+      default: return [x, y];
+    }
+  }
+
+  /* ─────────────────────────────────────────
+     상태
+     ───────────────────────────────────────── */
+  const S = {
+    bitmap: null,     // 방향 보정된 원본
+    exif: null,
+    gpsLat: null, gpsLng: null, heading: null,
+    subjectArea: null,          // {x1,y1,x2,y2} 정규화, EXIF 기준
+    gx: 0, gy: 0,
+    center: null, sharp: null,  // Float32Array (gx*gy)
+    box: null,                  // {x1,y1,x2,y2} 정규화
+    fileName: 'photo'
+  };
+
+  const $ = id => document.getElementById(id);
+  const mainCanvas = $('mainCanvas'), mctx = mainCanvas.getContext('2d');
+
+  /* ─────────────────────────────────────────
+     파일 입력
+     ───────────────────────────────────────── */
+  const dropzone = $('dropzone');
+  dropzone.addEventListener('click', () => $('fileInput').click());
+  $('pickBtn').addEventListener('click', () => $('fileInput').click());
+  $('camBtn').addEventListener('click', () => $('camInput').click());
+  $('fileInput').addEventListener('change', e => e.target.files[0] && handleFile(e.target.files[0]));
+  $('camInput').addEventListener('change', e => e.target.files[0] && handleFile(e.target.files[0]));
+
+  ['dragenter', 'dragover'].forEach(ev =>
+    dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev =>
+    dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('over'); }));
+  dropzone.addEventListener('drop', e => {
+    const f = e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+
+  async function handleFile(file) {
+    if (!file.type.startsWith('image/')) { alert('이미지 파일을 올려주세요.'); return; }
+    S.fileName = file.name.replace(/\.[^.]+$/, '') || 'photo';
+
+    const buf = await file.arrayBuffer();
+    S.exif = parseExif(buf);
+
+    // 방향 보정된 비트맵 얻기
+    let bmp = null;
+    try {
+      bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    } catch (err) {
+      try { bmp = await loadViaImgTag(file); }
+      catch (e2) { alert('이 이미지는 브라우저가 열 수 없습니다. JPEG로 변환해서 올려보세요.'); return; }
+    }
+    S.bitmap = bmp;
+
+    extractExifFields();
+    buildMaps();
+    render();
+
+    $('analysis').classList.remove('hidden');
+    $('crop').classList.remove('hidden');
+    $('next').classList.remove('hidden');
+    $('analysis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function loadViaImgTag(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode failed')); };
+      img.src = url;
+    });
+  }
+
+  function extractExifFields() {
+    S.gpsLat = S.gpsLng = S.heading = null;
+    S.subjectArea = null;
+    if (!S.exif) return;
+
+    const { ifd0, exif, gps } = S.exif;
+
+    const lat = dmsToDeg(gps[0x0002], gps[0x0001]);
+    const lng = dmsToDeg(gps[0x0004], gps[0x0003]);
+    if (lat !== null && lng !== null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+      S.gpsLat = lat; S.gpsLng = lng;
+    }
+    if (typeof gps[0x0011] === 'number') S.heading = gps[0x0011];
+
+    // SubjectArea: [x, y] / [x, y, 지름] / [x, y, 너비, 높이]
+    const sa = exif[0x9214];
+    const orient = ifd0[0x0112] || 1;
+    let ow = exif[0xA002], oh = exif[0xA003];
+    if (!ow || !oh) {
+      // 폴백: 비트맵 크기(이미 회전됨)를 원본 방향으로 되돌림
+      ow = orient >= 5 ? S.bitmap.height : S.bitmap.width;
+      oh = orient >= 5 ? S.bitmap.width  : S.bitmap.height;
+    }
+    if (sa && ow && oh) {
+      const a = Array.isArray(sa) ? sa : [sa];
+      let cx, cy, w, h;
+      if (a.length >= 4)      { cx = a[0]; cy = a[1]; w = a[2];    h = a[3]; }
+      else if (a.length === 3){ cx = a[0]; cy = a[1]; w = a[2];    h = a[2]; }
+      else if (a.length === 2){ cx = a[0]; cy = a[1]; w = ow * 0.2; h = oh * 0.2; }
+      if (cx !== undefined) {
+        const p1 = applyOrientation((cx - w / 2) / ow, (cy - h / 2) / oh, orient);
+        const p2 = applyOrientation((cx + w / 2) / ow, (cy + h / 2) / oh, orient);
+        S.subjectArea = {
+          x1: Math.max(0, Math.min(p1[0], p2[0])), y1: Math.max(0, Math.min(p1[1], p2[1])),
+          x2: Math.min(1, Math.max(p1[0], p2[0])), y2: Math.min(1, Math.max(p1[1], p2[1]))
+        };
+      }
+    }
+  }
+
+  /* ─────────────────────────────────────────
+     중심 가중치 맵 + 선명도 맵
+     ───────────────────────────────────────── */
+  function buildMaps() {
+    const bw = S.bitmap.width, bh = S.bitmap.height;
+
+    // 분석용 축소본 (속도)
+    const AW = 320;
+    const aw = Math.min(AW, bw);
+    const ah = Math.max(1, Math.round(bh * aw / bw));
+
+    const c = document.createElement('canvas');
+    c.width = aw; c.height = ah;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(S.bitmap, 0, 0, aw, ah);
+    const data = ctx.getImageData(0, 0, aw, ah).data;
+
+    // 그레이스케일
+    const gray = new Float32Array(aw * ah);
+    for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+      gray[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+    }
+
+    // 격자 크기: 칸이 대략 정사각형이 되도록
+    const gx = 20;
+    const gy = Math.max(4, Math.round(gx * ah / aw));
+    S.gx = gx; S.gy = gy;
+
+    const sharp = new Float32Array(gx * gy);
+    const cnt   = new Float32Array(gx * gy);
+
+    // 라플라시안 |4c - 상 - 하 - 좌 - 우|
+    for (let y = 1; y < ah - 1; y++) {
+      for (let x = 1; x < aw - 1; x++) {
+        const i = y * aw + x;
+        const lap = Math.abs(4 * gray[i] - gray[i - 1] - gray[i + 1] - gray[i - aw] - gray[i + aw]);
+        const cell = Math.min(gy - 1, (y * gy / ah) | 0) * gx + Math.min(gx - 1, (x * gx / aw) | 0);
+        sharp[cell] += lap;
+        cnt[cell]++;
+      }
+    }
+    let maxS = 0;
+    for (let i = 0; i < sharp.length; i++) {
+      sharp[i] = cnt[i] ? sharp[i] / cnt[i] : 0;
+      if (sharp[i] > maxS) maxS = sharp[i];
+    }
+    // 정규화 + sqrt로 압축 (한 곳만 튀는 걸 완화)
+    for (let i = 0; i < sharp.length; i++) sharp[i] = maxS ? Math.sqrt(sharp[i] / maxS) : 0;
+
+    // 중심 가중치: 가우시안
+    const center = new Float32Array(gx * gy);
+    const sigma = 0.30;
+    for (let gyi = 0; gyi < gy; gyi++) {
+      for (let gxi = 0; gxi < gx; gxi++) {
+        const nx = (gxi + 0.5) / gx - 0.5;
+        const ny = (gyi + 0.5) / gy - 0.5;
+        center[gyi * gx + gxi] = Math.exp(-(nx * nx + ny * ny) / (2 * sigma * sigma));
+      }
+    }
+
+    S.sharp = sharp;
+    S.center = center;
+  }
+
+  function comboMap(beta) {
+    const n = S.gx * S.gy;
+    const m = new Float32Array(n);
+    for (let i = 0; i < n; i++) m[i] = beta * S.center[i] + (1 - beta) * S.sharp[i];
+    return m;
+  }
+
+  /* 최고점 칸에서 시작해 인접한 고득점 칸을 이어붙여 사각형 하나로 */
+  function subjectBox(map) {
+    const { gx, gy } = S;
+    let best = 0;
+    for (let i = 1; i < map.length; i++) if (map[i] > map[best]) best = i;
+
+    const thr = map[best] * 0.72;
+    const seen = new Uint8Array(map.length);
+    const queue = [best];
+    seen[best] = 1;
+    let minX = gx, minY = gy, maxX = -1, maxY = -1;
+
+    while (queue.length) {
+      const i = queue.pop();
+      const x = i % gx, y = (i / gx) | 0;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      const nb = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]];
+      for (const [nx, ny] of nb) {
+        if (nx < 0 || ny < 0 || nx >= gx || ny >= gy) continue;
+        const j = ny * gx + nx;
+        if (!seen[j] && map[j] >= thr) { seen[j] = 1; queue.push(j); }
+      }
+    }
+
+    let box = { x1: minX / gx, y1: minY / gy, x2: (maxX + 1) / gx, y2: (maxY + 1) / gy };
+
+    // 너무 작으면 중심 기준으로 최소 크기 확보
+    const MIN = 0.25;
+    const cx = (box.x1 + box.x2) / 2, cy = (box.y1 + box.y2) / 2;
+    let w = Math.max(box.x2 - box.x1, MIN), h = Math.max(box.y2 - box.y1, MIN);
+    box = {
+      x1: Math.max(0, cx - w / 2), y1: Math.max(0, cy - h / 2),
+      x2: Math.min(1, cx + w / 2), y2: Math.min(1, cy + h / 2)
+    };
+    return box;
+  }
+
+  /* ─────────────────────────────────────────
+     그리기
+     ───────────────────────────────────────── */
+  function heatColor(v, kind) {
+    // kind: center=보라, sharp=주황, combo=파랑→노랑
+    if (kind === 'center') return `rgba(99,102,241,${0.55 * v})`;
+    if (kind === 'sharp')  return `rgba(249,115,22,${0.55 * v})`;
+    const r = Math.round(40 + 215 * v);
+    const g = Math.round(60 + 160 * v);
+    const b = Math.round(220 - 180 * v);
+    return `rgba(${r},${g},${b},${0.18 + 0.42 * v})`;
+  }
+
+  function render() {
+    if (!S.bitmap) return;
+
+    const beta = +$('betaRange').value / 100;
+    const cropRatio = +$('cropRange').value / 100;
+    $('betaOut').value = $('betaRange').value + '%';
+    $('cropOut').value = $('cropRange').value + '%';
+
+    const bw = S.bitmap.width, bh = S.bitmap.height;
+    const DW = Math.min(900, bw);
+    const DH = Math.round(bh * DW / bw);
+    mainCanvas.width = DW; mainCanvas.height = DH;
+
+    mctx.clearRect(0, 0, DW, DH);
+    mctx.drawImage(S.bitmap, 0, 0, DW, DH);
+
+    const mode = document.querySelector('input[name=ov]:checked').value;
+    const map = comboMap(beta);
+    S.box = subjectBox(map);
+
+    // 히트맵 오버레이
+    if (mode !== 'none') {
+      const src = mode === 'center' ? S.center : mode === 'sharp' ? S.sharp : map;
+      let mx = 0;
+      for (let i = 0; i < src.length; i++) if (src[i] > mx) mx = src[i];
+      const cw = DW / S.gx, ch = DH / S.gy;
+      for (let y = 0; y < S.gy; y++) {
+        for (let x = 0; x < S.gx; x++) {
+          const v = mx ? src[y * S.gx + x] / mx : 0;
+          mctx.fillStyle = heatColor(v, mode);
+          mctx.fillRect(x * cw, y * ch, cw + 1, ch + 1);
+        }
+      }
+    }
+
+    // 중앙 크롭 (점선, 주황)
+    const cb = centerBox(cropRatio);
+    strokeBox(cb, DW, DH, '#f59e0b', [7, 5], 2);
+
+    // 추정 피사체 (실선, 초록)
+    strokeBox(S.box, DW, DH, '#22c55e', [], 3);
+
+    // EXIF 초점 영역 (실선, 빨강)
+    if (S.subjectArea) strokeBox(S.subjectArea, DW, DH, '#ef4444', [], 2);
+
+    renderMeta();
+    renderCrops(cb);
+    renderNext();
+  }
+
+  function centerBox(ratio) {
+    const half = ratio / 2;
+    return { x1: 0.5 - half, y1: 0.5 - half, x2: 0.5 + half, y2: 0.5 + half };
+  }
+
+  function strokeBox(b, W, H, color, dash, lw) {
+    mctx.save();
+    mctx.strokeStyle = color;
+    mctx.lineWidth = lw;
+    mctx.setLineDash(dash);
+    mctx.strokeRect(b.x1 * W, b.y1 * H, (b.x2 - b.x1) * W, (b.y2 - b.y1) * H);
+    mctx.restore();
+  }
+
+  /* ─────────────────────────────────────────
+     메타 정보 표
+     ───────────────────────────────────────── */
+  function row(label, value, missing) {
+    return `<tr><th>${label}</th><td class="${missing ? 'miss' : ''}">${value}</td></tr>`;
+  }
+
+  function renderMeta() {
+    const e = S.exif;
+    const ifd0 = e ? e.ifd0 : {}, exif = e ? e.exif : {};
+    let html = '';
+
+    html += row('크기', `${S.bitmap.width} × ${S.bitmap.height}`);
+
+    if (S.gpsLat !== null) {
+      html += row('GPS', `${S.gpsLat.toFixed(6)}, ${S.gpsLng.toFixed(6)}`);
+    } else {
+      html += row('GPS', '없음 — SNS를 거치며 지워졌거나 위치 기록이 꺼진 사진입니다', true);
+    }
+
+    html += S.heading !== null
+      ? row('촬영 방향', `${S.heading.toFixed(0)}° (${compass(S.heading)})`)
+      : row('촬영 방향', '없음', true);
+
+    const when = exif[0x9003] || ifd0[0x0132];
+    html += when ? row('촬영 시각', when) : row('촬영 시각', '없음', true);
+
+    const dev = [ifd0[0x010F], ifd0[0x0110]].filter(Boolean).join(' ');
+    html += dev ? row('기기', dev) : row('기기', '없음', true);
+
+    html += S.subjectArea
+      ? row('SubjectArea', '<span class="chip">있음 — 카메라가 기록한 초점 영역</span>')
+      : row('SubjectArea', '없음 — 구도/선명도로 추정합니다', true);
+
+    if (!e) {
+      html += row('EXIF', 'JPEG가 아니거나 메타데이터가 없습니다', true);
+    }
+
+    $('metaTable').innerHTML = html;
+  }
+
+  function compass(d) {
+    const dirs = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
+    return dirs[Math.round(((d % 360) + 360) % 360 / 45) % 8] + '쪽';
+  }
+
+  /* ─────────────────────────────────────────
+     크롭 미리보기
+     ───────────────────────────────────────── */
+  function drawCrop(canvas, box) {
+    const bw = S.bitmap.width, bh = S.bitmap.height;
+    const sx = Math.round(box.x1 * bw), sy = Math.round(box.y1 * bh);
+    const sw = Math.max(1, Math.round((box.x2 - box.x1) * bw));
+    const sh = Math.max(1, Math.round((box.y2 - box.y1) * bh));
+    const scale = Math.min(1, 640 / sw);
+    canvas.width = Math.round(sw * scale);
+    canvas.height = Math.round(sh * scale);
+    canvas.getContext('2d').drawImage(S.bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    return { sw, sh };
+  }
+
+  function renderCrops(cb) {
+    const a = drawCrop($('subjectCanvas'), S.box);
+    const b = drawCrop($('centerCanvas'), cb);
+    const cx = (S.box.x1 + S.box.x2) / 2, cy = (S.box.y1 + S.box.y2) / 2;
+    $('subjectInfo').textContent = `${a.sw}×${a.sh}px · ${pos(cx, cy)}`;
+    $('centerInfo').textContent = `${b.sw}×${b.sh}px`;
+  }
+
+  function pos(x, y) {
+    const h = x < 0.38 ? '좌' : x > 0.62 ? '우' : '중앙';
+    const v = y < 0.38 ? '상' : y > 0.62 ? '하' : '중앙';
+    return (h === '중앙' && v === '중앙') ? '화면 정중앙' : `${v}${h === '중앙' ? '' : h}단`;
+  }
+
+  function download(canvas, name) {
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/jpeg', 0.92);
+  }
+  $('dlSubject').addEventListener('click', () => download($('subjectCanvas'), `${S.fileName}_피사체.jpg`));
+  $('dlCenter').addEventListener('click', () => download($('centerCanvas'), `${S.fileName}_중앙.jpg`));
+
+  /* ─────────────────────────────────────────
+     다음 단계 링크
+     ───────────────────────────────────────── */
+  function renderNext() {
+    let html = '';
+
+    if (S.gpsLat !== null) {
+      const q = `${S.gpsLat},${S.gpsLng}`;
+      const maps = `https://www.google.com/maps/search/?api=1&query=${q}`;
+      let pano = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${q}`;
+      if (S.heading !== null) pano += `&heading=${S.heading.toFixed(0)}`;
+
+      html += `<p>이 사진에는 <strong>좌표가 그대로 들어 있습니다.</strong> 추정할 필요 없이 바로 열어보세요.</p>
+        <div class="btn-row">
+          <a class="btn" href="${maps}" target="_blank" rel="noopener">구글맵에서 열기</a>
+          <a class="btn ghost" href="${pano}" target="_blank" rel="noopener">
+            스트리트뷰${S.heading !== null ? ' (촬영 방향 그대로)' : ''}</a>
+        </div>`;
+      if (S.heading !== null) {
+        html += `<div class="note">촬영 방향(${S.heading.toFixed(0)}°, ${compass(S.heading)})까지 기록돼 있어서
+          스트리트뷰를 <strong>사진과 같은 각도</strong>로 열 수 있습니다. 화면에 보이는 가게가 그때 그 가게입니다.</div>`;
+      }
+    } else {
+      html += `<p>좌표가 없으니 <strong>이미지에서 단서를 찾아야 합니다.</strong>
+        아래 순서로 시도하면 성공률이 가장 높습니다.</p>
+        <ol class="steps">
+          <li><strong>피사체 크롭을 구글 렌즈에 넣기</strong>
+            위에서 저장한 크롭 이미지를 렌즈에 올리면 간판 글씨를 읽거나 랜드마크를 찾아줍니다.</li>
+          <li><strong>원본 전체로 한 번 더</strong>
+            크롭이 단서를 잘라냈을 수 있습니다. 두 결과 중 신뢰도가 높은 쪽을 채택하세요.</li>
+          <li><strong>읽어낸 상호명을 지도에서 검색</strong>
+            아래 칸에 입력하면 구글맵 검색으로 연결됩니다.</li>
+        </ol>
+        <div class="btn-row">
+          <a class="btn" href="https://lens.google.com/upload" target="_blank" rel="noopener">구글 렌즈 열기</a>
+        </div>`;
+    }
+
+    html += `<h3>상호명으로 확인하기</h3>
+      <div class="btn-row">
+        <input id="placeQuery" placeholder="읽어낸 상호명 입력" style="flex:1;min-width:180px;padding:9px 14px;
+          border-radius:20px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);
+          font-family:inherit;font-size:0.88rem;">
+        <button class="btn" id="placeGo">지도에서 검색</button>
+      </div>`;
+
+    $('nextBody').innerHTML = html;
+
+    $('placeGo').addEventListener('click', () => {
+      const v = $('placeQuery').value.trim();
+      if (!v) return;
+      // 좌표를 질의에 함께 넣어 같은 이름의 다른 지점과 섞이지 않게 함
+      const q = S.gpsLat !== null ? `${v} near ${S.gpsLat.toFixed(5)},${S.gpsLng.toFixed(5)}` : v;
+      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`, '_blank', 'noopener');
+    });
+    $('placeQuery').addEventListener('keydown', e => { if (e.key === 'Enter') $('placeGo').click(); });
+  }
+
+  /* ─────────────────────────────────────────
+     컨트롤 이벤트
+     ───────────────────────────────────────── */
+  $('betaRange').addEventListener('input', render);
+  $('cropRange').addEventListener('input', render);
+  $('overlaySeg').addEventListener('change', render);
+  </script>
+</body>
+</html>
